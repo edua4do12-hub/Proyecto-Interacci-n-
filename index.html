@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casa Luz – Control de energía del hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F6;--card:#fff;--ink:#12303B;--muted:#4A6571;--brand:#0F6E7A;--on:#fff;--line:#D2DFE5;--cheap:#2E9E6B;--mid:#7A95A1;--dear:#B87800;--ok:#1F7A4D;--warn:#8A5200;--warnbg:#FFF3D6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1D24;--card:#162A33;--ink:#E8F1F4;--muted:#A3BAC4;--brand:#5CC4D1;--on:#06242A;--line:#27414C;--mid:#6F8F9C;--dear:#E8A317;--ok:#5ED39A;--warn:#F2B74A;--warnbg:#3A2E10}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;font-size:17px;line-height:1.45}
+#app{max-width:440px;margin:0 auto;padding:18px 16px 100px}
+h1{font-size:1.7rem;margin:2px 0 14px;line-height:1.2}h2{font-size:1.2rem;margin:0 0 6px}p{margin:0 0 8px}
+.sm{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.big{font-size:2rem;font-weight:700;line-height:1.1}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;background:var(--ok)}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:10px 0 4px}.strip i{height:26px;border-radius:3px;background:var(--mid)}
+.strip i.c{background:var(--cheap)}.strip i.d{background:var(--dear)}.strip i.now{outline:3px solid var(--ink);outline-offset:1px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.alert{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-weight:700;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--brand);background:var(--brand);color:var(--on);cursor:pointer;width:100%}
+.btn.sec{background:transparent;color:var(--brand)}.btn.link{width:auto;border:0;background:none;color:var(--brand);text-decoration:underline;padding:0 6px;min-height:44px}
+.sw{width:56px;height:34px;border-radius:17px;border:2px solid var(--muted);background:var(--card);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--brand);border-color:var(--brand)}.sw[aria-checked=true]::after{transform:translateX(22px);background:var(--on)}
+.sw[aria-disabled=true]{opacity:.6}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;min-height:56px;cursor:pointer}
+.opt[aria-checked=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}.opt b{display:block}.opt span{color:var(--muted);font-size:.9rem}
+.bars .r{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:.95rem}.bars .bar{margin:0;height:14px}.bars .bar>i{background:var(--brand)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:440px}nav button{flex:1;font:inherit;min-height:64px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:.95rem}
+nav button[aria-current=page]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;max-width:416px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#toast button{font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}.modal .card{max-width:380px;margin:0}.modal .btn{margin-top:10px}
+.ok{color:var(--ok);font-weight:700}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Navegación principal"><div id="nav"></div></nav>
+<script>
+var S={tab:"inicio",dev:null,sel:"23",done:false,toast:null,modal:null,
+D:[{id:"ac",n:"Aire acondicionado",on:true,note:"Gasta mucho"},{id:"ref",n:"Refrigerador",on:true,note:"Debe estar siempre encendido",lock:true},{id:"cal",n:"Calentador de agua",on:false,note:"Apagado"},{id:"lav",n:"Lavadora",on:false,note:"Se puede programar",prog:true},{id:"luz",n:"Luces de la sala",on:true,note:"Consumo bajo"}]};
+var app=document.getElementById("app"),navEl=document.getElementById("nav"),tm;
+var H=[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,1,1],NOW=19;
+function strip(){return '<div class="strip" role="img" aria-label="Precio de la luz por hora. Barata de 0 a 6, cara de 18 a 22.">'+H.map(function(v,i){return '<i class="'+(v==0?"c":v==2?"d":"")+(i==NOW?" now":"")+'"></i>'}).join("")+'</div><div class="sm" style="display:flex;justify-content:space-between"><span>0:00</span><span>12:00</span><span>23:00</span></div><div class="leg" style="margin-top:6px"><span><b style="background:var(--cheap)"></b>Barata</span><span><b style="background:var(--mid)"></b>Normal</span><span><b style="background:var(--dear)"></b>Cara</span><span><b style="outline:2px solid var(--ink)"></b>Ahora</span></div>'}
+function inicio(){return '<p class="sm">Sábado 5 de diciembre, 19:15</p><h1>Tu casa hoy</h1>'+
+'<section class="card" aria-labelledby="e1"><h2 id="e1" class="ok">Vas bien este mes</h2><p class="big">$842 <span class="sm" style="font-weight:400">de tu meta de $1,200</span></p><div class="bar" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Gasto del mes"><i style="width:70%"></i></div><p>Si sigues igual, pagarás cerca de <b>$1,090</b> este mes.</p></section>'+
+'<section class="card" aria-labelledby="e2"><div class="alert">Ahora la luz está cara hasta las 22:00</div><h2 id="e2">¿Cuándo conviene usar la luz?</h2><p>Deja para después lo que no urge, como lavar o planchar.</p>'+strip()+'</section>'+
+'<section class="card bars" aria-labelledby="e3"><h2 id="e3">¿En qué se va tu luz?</h2>'+[["Aire acondicionado",38],["Refrigerador",17],["Calentador de agua",14],["Lavadora y plancha",9]].map(function(a){return '<div class="r"><span>'+a[0]+'</span><div class="bar"><i style="width:'+a[1]*2+'%"></i></div><b>'+a[1]+'%</b></div>'}).join("")+'</section>'+
+'<section class="card" aria-labelledby="e4"><h2 id="e4">Ahorra $4 esta noche</h2><p>Si lavas a las 23:00 en lugar de ahora, la luz cuesta menos.</p><button class="btn" data-a="goLav">Programar la lavadora</button></section>'}
+function aparatos(){return '<h1>Mis aparatos</h1><section class="card" aria-label="Lista de aparatos">'+S.D.map(function(d){var sw='<button class="sw" role="switch" aria-checked="'+d.on+'" aria-label="'+d.n+(d.lock?", protegido":"")+'" data-a="tog" data-id="'+d.id+'"></button>';
+return '<div class="row"><div class="t"><b>'+d.n+'</b><span class="sm">'+(d.id=="lav"&&S.done?"Programada a las 23:00":d.note)+'</span></div>'+(d.prog?'<button class="btn sec" style="width:auto" data-a="open" data-id="lav">Programar</button>':sw)+'</div>'}).join("")+'</section><p class="sm">Cada interruptor muestra si el aparato está encendido o apagado.</p>'}
+function lav(){var o=[["ahora","Ahora","Cuesta $9 · hora cara"],["23","A las 23:00","Cuesta $5 · hora barata · Recomendado"],["6","Mañana a las 6:00","Cuesta $5 · hora barata"]];
+if(S.done)return '<button class="btn link" data-a="back">‹ Volver a aparatos</button><h1>Lavadora</h1><section class="card" role="status"><h2 class="ok">Lista, se lavará a las 23:00</h2><p>Vas a ahorrar $4 en este ciclo.</p><button class="btn sec" data-a="undo">Cancelar programación</button><button class="btn" style="margin-top:10px" data-a="home">Ir al inicio</button></section>';
+return '<button class="btn link" data-a="back">‹ Volver a aparatos</button><h1>Lavadora</h1><p>Elige cuándo quieres que lave. Tú solo cárgala.</p><div role="radiogroup" aria-label="Horario">'+o.map(function(x){return '<button class="opt" role="radio" aria-checked="'+(S.sel==x[0])+'" data-a="sel" data-v="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join("")+'</div><button class="btn" data-a="ok">'+(S.sel=="ahora"?"Lavar ahora":"Programar "+(S.sel=="23"?"a las 23:00":"a las 6:00"))+'</button>'}
+function mes(){var w=[["Semana 1",230],["Semana 2",215],["Semana 3",198],["Semana 4",199]];
+return '<h1>Mi mes</h1><section class="card bars" aria-labelledby="m1"><h2 id="m1">Gasto por semana</h2>'+w.map(function(a){return '<div class="r"><span>'+a[0]+'</span><div class="bar"><i style="width:'+a[1]/2.5+'%"></i></div><b>$'+a[1]+'</b></div>'}).join("")+'<p class="ok">Gastas menos que hace 3 semanas.</p></section><section class="card"><h2>Consejos para ti</h2><div class="row"><div class="t"><b>Sube el aire 1 grado</b><span class="sm">Ahorras unos $60 al mes</span></div></div><div class="row"><div class="t"><b>Lava de noche</b><span class="sm">Ahorras unos $20 al mes</span></div></div><div class="row"><div class="t"><b>Baja la temperatura del calentador</b><span class="sm">Ahorras unos $35 al mes</span></div></div></section>'}
+function render(){var v=S.dev?lav():S.tab=="inicio"?inicio():S.tab=="aparatos"?aparatos():mes();
+if(S.modal)v+='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="md"><div class="card"><h2 id="md">¿Apagar el refrigerador?</h2><p>Los alimentos se pueden echar a perder. Te recomendamos dejarlo encendido.</p><button class="btn" data-a="keep" autofocus>Dejarlo encendido</button><button class="btn sec" data-a="force">Apagar de todos modos</button></div></div>';
+if(S.toast)v+='<div id="toast" role="status"><span>'+S.toast+'</span><button data-a="tundo">Deshacer</button></div>';
+app.innerHTML=v;navEl.innerHTML=[["inicio","Inicio"],["aparatos","Aparatos"],["mes","Mi mes"]].map(function(t){return '<button data-a="tab" data-v="'+t[0]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join("");var f=app.querySelector("[autofocus]");if(f)f.focus()}
+function toast(m){S.toast=m;clearTimeout(tm);tm=setTimeout(function(){S.toast=null;render()},5000)}
+function dev(id){return S.D.filter(function(d){return d.id==id})[0]}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,id=b.dataset.id;
+if(a=="tab"){S.tab=b.dataset.v;S.dev=null}
+else if(a=="goLav"){S.tab="aparatos";S.dev="lav"}
+else if(a=="open"){S.dev="lav"}
+else if(a=="back"){S.dev=null}
+else if(a=="home"){S.dev=null;S.tab="inicio"}
+else if(a=="sel"){S.sel=b.dataset.v}
+else if(a=="ok"){if(S.sel=="ahora"){toast("Lavadora encendida ahora")}else{S.done=true;toast("Lavadora programada. Ahorras $4")}}
+else if(a=="undo"||a=="tundo"){if(S.done){S.done=false;S.toast=null}else if(S.last){dev(S.last).on=!dev(S.last).on;S.toast=null}}
+else if(a=="tog"){var d=dev(id);if(d.lock&&d.on){S.modal=id}else{d.on=!d.on;S.last=id;toast(d.n+(d.on?" encendido":" apagado"))}}
+else if(a=="keep"){S.modal=null}
+else if(a=="force"){dev(S.modal).on=false;S.last=S.modal;S.modal=null;toast("Refrigerador apagado")}
+render();window.scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>
